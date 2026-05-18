@@ -1,0 +1,46 @@
+# Virtual Environment
+venv/
+.venv/
+
+# Python Cache
+__pycache__/
+*.pyc
+
+# Environment Variables
+.env
+
+# VS Code
+.vscode/
+
+# PyCharm
+.idea/
+
+# Mac Files
+.DS_Store
+
+# Database
+*.sqlite3
+
+# Log Files
+*.log
+
+# Build Files
+build/
+dist/
+
+# Flask
+instance/
+
+# Django
+db.sqlite3
+media/
+
+# Testing
+.coverage
+htmlcov/
+.pytest_cache/
+.venv/	virtual environment
+__pycache__/	Python cache
+.idea/	PyCharm settings
+.vscode/	VS Code settings
+*.pyc

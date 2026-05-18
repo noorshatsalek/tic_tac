@@ -1,0 +1,441 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+
+    <meta charset="UTF-8">
+
+    <meta name="viewport"
+          content="width=device-width, initial-scale=1.0">
+
+    <title>Advanced Tic Tac Toe AI</title>
+
+    <style>
+
+        body{
+
+            font-family: Arial;
+            background: linear-gradient(to right,#141e30,#243b55);
+            text-align: center;
+            color: white;
+            margin-top: 30px;
+
+        }
+
+        h1{
+
+            font-size: 40px;
+            margin-bottom: 10px;
+
+        }
+
+        #status{
+
+            font-size: 24px;
+            margin-bottom: 20px;
+
+        }
+
+        .board{
+
+            display: grid;
+            grid-template-columns: repeat(3,120px);
+            gap: 10px;
+            justify-content: center;
+
+        }
+
+        .cell{
+
+            width: 120px;
+            height: 120px;
+            font-size: 50px;
+            border: none;
+            border-radius: 15px;
+            background: white;
+            color: black;
+            cursor: pointer;
+            transition: 0.3s;
+            box-shadow: 0 0 10px black;
+
+        }
+
+        .cell:hover{
+
+            transform: scale(1.05);
+
+        }
+
+        .winner{
+
+            background: limegreen !important;
+            color: white;
+
+        }
+
+        #resetBtn{
+
+            margin-top: 25px;
+            padding: 12px 25px;
+            font-size: 20px;
+            border: none;
+            border-radius: 10px;
+            cursor: pointer;
+
+        }
+
+        #scoreboard{
+
+            margin-top: 20px;
+            font-size: 22px;
+
+        }
+
+    </style>
+
+</head>
+
+<body>
+
+    <h1>🤖 Tic Tac Toe AI</h1>
+
+    <div id="status">
+
+        Player X's Turn
+
+    </div>
+
+    <div class="board">
+
+        <button class="cell"></button>
+        <button class="cell"></button>
+        <button class="cell"></button>
+
+        <button class="cell"></button>
+        <button class="cell"></button>
+        <button class="cell"></button>
+
+        <button class="cell"></button>
+        <button class="cell"></button>
+        <button class="cell"></button>
+
+    </div>
+
+    <button id="resetBtn">
+
+        Reset Game
+
+    </button>
+
+    <div id="scoreboard">
+
+        Player: 0 | Computer: 0 | Draw: 0
+
+    </div>
+
+
+    <script>
+
+        const cells =
+        document.querySelectorAll(".cell");
+
+        const statusText =
+        document.getElementById("status");
+
+        const resetBtn =
+        document.getElementById("resetBtn");
+
+        const scoreboard =
+        document.getElementById("scoreboard");
+
+
+        let currentPlayer = "X";
+
+        let gameActive = true;
+
+        let playerScore = 0;
+
+        let computerScore = 0;
+
+        let drawScore = 0;
+
+
+        const human = "X";
+
+        const computer = "O";
+
+
+        const winPatterns = [
+
+            [0,1,2],
+            [3,4,5],
+            [6,7,8],
+
+            [0,3,6],
+            [1,4,7],
+            [2,5,8],
+
+            [0,4,8],
+            [2,4,6]
+
+        ];
+
+
+        cells.forEach((cell,index)=>{
+
+            cell.addEventListener("click",()=>{
+
+                if(
+
+                    cell.textContent !== "" ||
+                    !gameActive ||
+                    currentPlayer !== human
+
+                ){
+
+                    return;
+
+                }
+
+                makeMove(index,human);
+
+                if(gameActive){
+
+                    currentPlayer = computer;
+
+                    statusText.textContent =
+                    "🤖 Computer Thinking...";
+
+                    setTimeout(computerMove,700);
+
+                }
+
+            });
+
+        });
+
+
+        function makeMove(index,player){
+
+            cells[index].textContent = player;
+
+            checkWinner();
+
+        }
+
+
+        function computerMove(){
+
+            let bestMove = findBestMove();
+
+            makeMove(bestMove,computer);
+
+            if(gameActive){
+
+                currentPlayer = human;
+
+                statusText.textContent =
+                "Player X's Turn";
+
+            }
+
+        }
+
+
+        function findBestMove(){
+
+            let emptyCells = [];
+
+            cells.forEach((cell,index)=>{
+
+                if(cell.textContent === ""){
+
+                    emptyCells.push(index);
+
+                }
+
+            });
+
+
+            for(let index of emptyCells){
+
+                cells[index].textContent = computer;
+
+                if(checkTemporaryWinner(computer)){
+
+                    cells[index].textContent = "";
+
+                    return index;
+
+                }
+
+                cells[index].textContent = "";
+
+            }
+
+
+            for(let index of emptyCells){
+
+                cells[index].textContent = human;
+
+                if(checkTemporaryWinner(human)){
+
+                    cells[index].textContent = "";
+
+                    return index;
+
+                }
+
+                cells[index].textContent = "";
+
+            }
+
+
+            return emptyCells[
+                Math.floor(Math.random()*emptyCells.length)
+            ];
+
+        }
+
+
+        function checkTemporaryWinner(player){
+
+            for(let pattern of winPatterns){
+
+                let [a,b,c] = pattern;
+
+                if(
+
+                    cells[a].textContent === player &&
+                    cells[b].textContent === player &&
+                    cells[c].textContent === player
+
+                ){
+
+                    return true;
+
+                }
+
+            }
+
+            return false;
+
+        }
+
+
+        function checkWinner(){
+
+            for(let pattern of winPatterns){
+
+                let [a,b,c] = pattern;
+
+                if(
+
+                    cells[a].textContent &&
+                    cells[a].textContent ===
+                    cells[b].textContent &&
+
+                    cells[a].textContent ===
+                    cells[c].textContent
+
+                ){
+
+                    cells[a].classList.add("winner");
+                    cells[b].classList.add("winner");
+                    cells[c].classList.add("winner");
+
+                    let winner =
+                    cells[a].textContent;
+
+                    statusText.textContent =
+                    `🎉 ${winner} Wins!`;
+
+                    gameActive = false;
+
+                    if(winner === human){
+
+                        playerScore++;
+
+                    }
+
+                    else{
+
+                        computerScore++;
+
+                    }
+
+                    updateScoreboard();
+
+                    setTimeout(resetGame,10000);
+
+                    return;
+
+                }
+
+            }
+
+
+            let draw = [...cells].every(cell =>
+
+                cell.textContent !== ""
+
+            );
+
+            if(draw){
+
+                statusText.textContent =
+                "🤝 Game Draw!";
+
+                drawScore++;
+
+                updateScoreboard();
+
+                gameActive = false;
+
+                setTimeout(resetGame,10000);
+
+            }
+
+        }
+
+
+        function updateScoreboard(){
+
+            scoreboard.textContent =
+
+            `Player: ${playerScore}
+             | Computer: ${computerScore}
+             | Draw: ${drawScore}`;
+
+        }
+
+
+        function resetGame(){
+
+            cells.forEach(cell=>{
+
+                cell.textContent = "";
+
+                cell.classList.remove("winner");
+
+            });
+
+            currentPlayer = human;
+
+            gameActive = true;
+
+            statusText.textContent =
+            "Player X's Turn";
+
+        }
+
+
+        resetBtn.addEventListener("click",()=>{
+
+            resetGame();
+
+        });
+
+    </script>
+
+</body>
+</html>
